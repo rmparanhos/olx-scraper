@@ -2,8 +2,8 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from app.scrapers.dates import parse_olx_date
-from app.scrapers.olx import (
+from scraper.dates import parse_olx_date
+from scraper.olx import (
     OlxScraper,
     olx_id_from_url,
     parse_price_cents,

@@ -4,9 +4,9 @@ import re
 
 from bs4 import BeautifulSoup
 
-from app.scrapers.base import RawAd
-from app.scrapers.client import OlxClient
-from app.scrapers.dates import parse_olx_date
+from scraper.base import RawAd
+from scraper.client import OlxClient
+from scraper.dates import parse_olx_date
 
 log = logging.getLogger(__name__)
 

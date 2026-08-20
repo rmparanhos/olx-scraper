@@ -1,8 +1,8 @@
-from scraper.bikes import extract_bike_specs
+from scraper.bikes import extract_bike_specs, extract_year
 
 
 def test_road_carbon_ultegra():
-    s = extract_bike_specs("Bike Speed Cannondale carbono grupo Ultegra tamanho 54 aro 700")
+    s = extract_bike_specs("Bike Speed Cannondale carbono grupo Ultegra tamanho 54 aro 700 ano 2022")
     assert s.category == "road"
     assert s.brand == "Cannondale"
     assert s.frame_material == "carbono"
@@ -10,6 +10,7 @@ def test_road_carbon_ultegra():
     assert s.groupset_name == "ultegra"
     assert s.groupset_tier == 5
     assert s.frame_size == "54"
+    assert s.year == 2022
     assert s.high_performance is True
 
 
@@ -57,4 +58,23 @@ def test_no_signals():
     assert s.brand is None
     assert s.frame_material is None
     assert s.groupset_name is None
+    assert s.year is None
     assert s.high_performance is False
+
+
+def test_extract_year_with_context():
+    assert extract_year("Trek Domane modelo 2021 impecável") == 2021
+    assert extract_year("Bike ano: 2019 usada") == 2019
+
+
+def test_extract_year_bare_fallback():
+    assert extract_year("Cannondale CAAD13 2020 105") == 2020
+
+
+def test_extract_year_ignores_out_of_range():
+    assert extract_year("Quadro tamanho 54, 12500 km rodados", max_year=2026) is None
+    assert extract_year("Bike ano 1899", max_year=2026) is None
+
+
+def test_extract_year_respects_max_year():
+    assert extract_year("Modelo 2030 disponível", max_year=2026) is None

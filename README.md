@@ -43,13 +43,16 @@ Abra `analise_bikes.ipynb` e rode as células em ordem:
    anúncio (JSON-LD: descrição completa, preço, imagens).
 3. **Extração de specs** — `scraper.bikes.extract_bike_specs()` (regex sobre
    título+descrição, sem LLM) resolve categoria, marca, material do quadro,
-   grupo de transmissão e aro.
+   grupo de transmissão, aro, tamanho de quadro e ano do modelo.
 4. **Persistência** — salva/atualiza `data/anuncios.csv` (dedup por URL). Rode
    o notebook de novo em outro dia para acumular histórico; para só analisar
    dados já salvos, pule as células de coleta e carregue o CSV direto.
-5. **Análise** — estatísticas de preço por categoria/grupo, gráfico de
-   dispersão preço × tier do grupo, ranking de melhores ofertas (maior
-   desconto vs. mediana do mercado para a mesma categoria+tier).
+5. **Análise** — estatísticas de preço por categoria/grupo, ranking de
+   melhores ofertas (maior desconto vs. mediana do mercado para a mesma
+   categoria+tier), e gráficos: preço × tier do grupo, distribuição de preço
+   por categoria (boxplot), preço médio por marca, preço mediano por
+   material do quadro × categoria, preço × ano do modelo (depreciação),
+   distribuição de tamanho de quadro e preço mediano por aro (MTB).
 
 ## Estrutura
 

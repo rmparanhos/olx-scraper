@@ -1,11 +1,12 @@
 """Extração determinística (regex) de specs de bike a partir de título/descrição.
 
 Sem LLM: cobre o que dá para resolver com padrões de texto (categoria, marca,
-material do quadro, grupo de transmissão, aro, tamanho) e classifica
-"alta performance" combinando esses sinais com o preço.
+material do quadro, grupo de transmissão, aro, tamanho do quadro, ano do
+modelo) e classifica "alta performance" combinando esses sinais com o preço.
 """
 import re
 from dataclasses import dataclass
+from datetime import datetime
 
 _MTB_RE = re.compile(
     r"\b(mtb|mountain\s?bike|montanha|downhill|enduro|cross\s?country|xc|"
@@ -67,6 +68,13 @@ _WHEEL_RE = re.compile(r"\baro\s*(26|27[.,]?5|29)\b", re.IGNORECASE)
 _FRAME_SIZE_NUM_RE = re.compile(r"\b(?:tamanho|tam\.?|quadro|size)\s*:?\s*(4[4-9]|5\d|6[0-4])\b", re.IGNORECASE)
 _FRAME_SIZE_LETTER_RE = re.compile(r"\b(?:tamanho|tam\.?|quadro|size)\s*:?\s*(xxs|xs|s|m|l|xl|xxl)\b", re.IGNORECASE)
 
+# Ano do modelo: "ano 2022"/"modelo 2022" é um sinal explícito e prevalece;
+# sem contexto, um 4-dígitos plausível isolado no texto ainda costuma ser o
+# ano (vendedores citam sem a palavra "ano" com frequência).
+_YEAR_CONTEXT_RE = re.compile(r"\b(?:ano|modelo|mod\.?)\s*:?\s*(19[9]\d|20[0-3]\d)\b", re.IGNORECASE)
+_YEAR_BARE_RE = re.compile(r"(?<!\d)(19[9]\d|20[0-3]\d)(?!\d)")
+_MIN_YEAR = 1990
+
 HIGH_PERFORMANCE_PRICE_FLOOR_CENTS = 300_000  # R$3.000, um dos sinais de "alta performance"
 
 
@@ -80,6 +88,7 @@ class BikeSpec:
     groupset_tier: int | None = None  # 1 (entrada) a 6 (topo de linha)
     wheel_size: str | None = None
     frame_size: str | None = None
+    year: int | None = None
     high_performance: bool = False
 
 
@@ -133,6 +142,21 @@ def extract_frame_size(text: str) -> str | None:
     return m.group(1).upper() if m else None
 
 
+def extract_year(text: str, max_year: int | None = None) -> int | None:
+    max_year = max_year if max_year is not None else datetime.now().year + 1
+    m = _YEAR_CONTEXT_RE.search(text)
+    if m:
+        year = int(m.group(1))
+        if _MIN_YEAR <= year <= max_year:
+            return year
+    m = _YEAR_BARE_RE.search(text)
+    if m:
+        year = int(m.group(1))
+        if _MIN_YEAR <= year <= max_year:
+            return year
+    return None
+
+
 def extract_bike_specs(text: str, price_cents: int | None = None) -> BikeSpec:
     groupset = extract_groupset(text)
     frame_material = extract_frame_material(text)
@@ -155,5 +179,6 @@ def extract_bike_specs(text: str, price_cents: int | None = None) -> BikeSpec:
         groupset_tier=groupset_tier,
         wheel_size=extract_wheel_size(text),
         frame_size=extract_frame_size(text),
+        year=extract_year(text),
         high_performance=high_performance,
     )

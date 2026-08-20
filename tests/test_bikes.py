@@ -2,7 +2,10 @@ from scraper.bikes import extract_bike_specs, extract_year
 
 
 def test_road_carbon_ultegra():
-    s = extract_bike_specs("Bike Speed Cannondale carbono grupo Ultegra tamanho 54 aro 700 ano 2022")
+    s = extract_bike_specs(
+        "Bike Speed Cannondale carbono grupo Ultegra tamanho 54 aro 700 ano 2022",
+        price_cents=800000,
+    )
     assert s.category == "road"
     assert s.brand == "Cannondale"
     assert s.frame_material == "carbono"
@@ -26,14 +29,14 @@ def test_mtb_deore_alloy():
 
 
 def test_mtb_xtr_beats_xt_substring():
-    s = extract_bike_specs("MTB Specialized grupo XTR completo")
+    s = extract_bike_specs("MTB Specialized grupo XTR completo", price_cents=650000)
     assert s.groupset_name == "xtr"
     assert s.groupset_tier == 6
-    assert s.high_performance is True  # tier >= 4
+    assert s.high_performance is True  # tier >= 4 + preço acima do piso
 
 
 def test_tt_triathlon_sram_red():
-    s = extract_bike_specs("Bike TT triathlon SRAM Red aro 700")
+    s = extract_bike_specs("Bike TT triathlon SRAM Red aro 700", price_cents=1200000)
     assert s.category == "tt"
     assert s.groupset_brand == "sram"
     assert s.groupset_name == "red"
@@ -47,9 +50,19 @@ def test_entry_level_no_high_performance_signal():
     assert s.high_performance is False
 
 
-def test_price_floor_marks_high_performance():
+def test_price_alone_is_not_enough():
+    # preço acima do piso mas sem material/grupo/marca de performance
     s = extract_bike_specs("Bike speed usada", price_cents=350000)
-    assert s.high_performance is True
+    assert s.high_performance is False
+
+
+def test_low_price_rejected_despite_strong_signal():
+    # o preço mínimo é obrigatório: filtra resultado de busca incorreto
+    # (acessório, peça avulsa) que bate marca/material por coincidência
+    s = extract_bike_specs("Guidão carbono Specialized", price_cents=15000)
+    assert s.frame_material == "carbono"
+    assert s.brand == "Specialized"
+    assert s.high_performance is False
 
 
 def test_no_signals():

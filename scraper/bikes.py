@@ -75,7 +75,7 @@ _YEAR_CONTEXT_RE = re.compile(r"\b(?:ano|modelo|mod\.?)\s*:?\s*(19[9]\d|20[0-3]\
 _YEAR_BARE_RE = re.compile(r"(?<!\d)(19[9]\d|20[0-3]\d)(?!\d)")
 _MIN_YEAR = 1990
 
-HIGH_PERFORMANCE_PRICE_FLOOR_CENTS = 300_000  # R$3.000, um dos sinais de "alta performance"
+HIGH_PERFORMANCE_PRICE_FLOOR_CENTS = 300_000  # R$3.000 — piso obrigatório, filtra buscas incorretas
 
 
 @dataclass
@@ -163,11 +163,17 @@ def extract_bike_specs(text: str, price_cents: int | None = None) -> BikeSpec:
     brand = extract_brand(text)
     groupset_tier = groupset[2] if groupset else None
 
+    # Preço mínimo é obrigatório (não só mais um sinal entre outros): buscas
+    # por termo livre trazem muito resultado errado (acessório, bike infantil,
+    # peça avulsa) que bate marca/material por coincidência mas custa pouco.
     high_performance = (
-        (groupset_tier is not None and groupset_tier >= 4)
-        or frame_material == "carbono"
-        or (brand is not None and brand.lower() in PERFORMANCE_BRANDS)
-        or (price_cents is not None and price_cents >= HIGH_PERFORMANCE_PRICE_FLOOR_CENTS)
+        price_cents is not None
+        and price_cents >= HIGH_PERFORMANCE_PRICE_FLOOR_CENTS
+        and (
+            (groupset_tier is not None and groupset_tier >= 4)
+            or frame_material == "carbono"
+            or (brand is not None and brand.lower() in PERFORMANCE_BRANDS)
+        )
     )
 
     return BikeSpec(

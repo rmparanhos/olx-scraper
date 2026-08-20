@@ -14,7 +14,10 @@ fetch (httpx + curl_cffi, 1 req/s) → parse (BeautifulSoup/JSON-LD)
 Sem servidor, sem banco de dados, sem LLM: um notebook Jupyter faz a coleta, a
 extração de specs e a análise (estatísticas + gráficos) de ponta a ponta.
 
-"Alta performance" combina estes sinais (qualquer um marca o anúncio):
+"Alta performance" exige **preço >= R$3.000** (obrigatório — filtra resultado
+errado de busca por termo livre: acessório, peça avulsa, bike infantil que
+bate marca/material por coincidência mas custa pouco) **e** pelo menos um
+destes sinais:
 
 - Grupo de transmissão tier 4+ de 6 — Shimano 105/Ultegra/Dura-Ace ou
   Deore XT/SLX/XT/XTR, SRAM Rival/Force/Red ou GX/X01/XX1, Campagnolo
@@ -22,7 +25,6 @@ extração de specs e a análise (estatísticas + gráficos) de ponta a ponta.
 - Quadro de carbono
 - Marca de performance (Specialized, Trek, Cannondale, Cervélo, Caloi, Soul,
   Sense, Oggi, ...)
-- Preço >= R$3.000
 
 ## Setup
 
@@ -47,12 +49,16 @@ Abra `analise_bikes.ipynb` e rode as células em ordem:
 4. **Persistência** — salva/atualiza `data/anuncios.csv` (dedup por URL). Rode
    o notebook de novo em outro dia para acumular histórico; para só analisar
    dados já salvos, pule as células de coleta e carregue o CSV direto.
-5. **Análise** — estatísticas de preço por categoria/grupo, ranking de
-   melhores ofertas (maior desconto vs. mediana do mercado para a mesma
-   categoria+tier), e gráficos: preço × tier do grupo, distribuição de preço
-   por categoria (boxplot), preço médio por marca, preço mediano por
-   material do quadro × categoria, preço × ano do modelo (depreciação),
-   distribuição de tamanho de quadro e preço mediano por aro (MTB).
+5. **Achar uma bike** — as ferramentas pensadas para escolher uma bike, não só
+   olhar o mercado: `buscar()` filtra por categoria/orçamento/tamanho/marca/
+   tier mínimo de grupo e devolve uma tabela ordenada por custo-benefício
+   (com link do anúncio); tabelas de melhores ofertas geral e por categoria
+   (maior desconto vs. mediana do mercado para a mesma categoria+tier).
+6. **Visão geral do mercado** — gráficos agregados de contexto: preço × tier
+   do grupo, distribuição de preço por categoria (boxplot), preço médio por
+   marca, preço mediano por material do quadro × categoria, preço × ano do
+   modelo (depreciação), distribuição de tamanho de quadro e preço mediano
+   por aro (MTB).
 
 ## Estrutura
 

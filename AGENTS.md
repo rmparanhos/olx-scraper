@@ -44,10 +44,12 @@ sem banco de dados). Deps: `uv` (Python 3.13).
 - Regex determinístico sobre título+descrição: categoria (`road`/`tt`/`mtb`),
   marca, material do quadro (carbono/alumínio/aço), grupo de transmissão
   (Shimano/SRAM/Campagnolo/microSHIFT com tier 1–6) e aro.
-- `high_performance` é `True` se qualquer sinal bater: tier de grupo >= 4,
-  quadro de carbono, marca em `PERFORMANCE_BRANDS`, ou preço >=
-  `HIGH_PERFORMANCE_PRICE_FLOOR_CENTS` (R$3.000). Ajuste esses limiares e a
-  lista de marcas/grupos ali, não espalhe a lógica pelo notebook.
+- `high_performance` é `True` só se preço >= `HIGH_PERFORMANCE_PRICE_FLOOR_CENTS`
+  (R$3.000, **obrigatório** — sem isso busca por termo livre traz muito
+  resultado errado: acessório/peça avulsa que bate marca ou material por
+  coincidência) **e** pelo menos um sinal qualitativo: tier de grupo >= 4,
+  quadro de carbono, ou marca em `PERFORMANCE_BRANDS`. Ajuste esses limiares
+  e a lista de marcas/grupos ali, não espalhe a lógica pelo notebook.
 - A escala de tier (1–6) só é comparável **dentro** da mesma família
   (estrada vs. mtb) — não é um ranking absoluto entre fabricantes.
 
